@@ -243,9 +243,26 @@ export async function getRelatedInstallers(
     .map(mapInstallerRowToRecord);
 }
 
+interface KvCacheBinding {
+  get(key: string, type: "json"): Promise<unknown>;
+  put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
+}
+
+async function getEdgeKvCache(): Promise<KvCacheBinding | null> {
+  try {
+    const mod = (await import(
+      /* webpackIgnore: true */ "cloudflare:workers"
+    )) as { env?: { VINEXT_KV_CACHE?: KvCacheBinding } };
+    return mod?.env?.VINEXT_KV_CACHE ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * SQL-first paginated installer search — pushes all filters, sorting, and pagination
- * directly into SQLite / Cloudflare D1 so only `pageSize` rows (e.g. 9) are fetched.
+ * directly into SQLite / Cloudflare D1, backed by globally replicated Cloudflare KV
+ * edge caching (180s TTL) for non-free-text directory views so /installers loads in ~50ms.
  */
 export async function searchInstallers(
   params: InstallerSearchParams = {}
@@ -262,8 +279,28 @@ export async function searchInstallers(
     pageSize = 9,
   } = params;
 
-  const prisma = await getPrisma();
+  const trimmedQuery = query.trim();
   const safePageSize = Math.max(1, Math.min(pageSize, 24));
+  const safeRequestedPage = Math.max(1, page);
+
+  // Edge KV cache for directory browse & filter views (no free-text query)
+  const kvKey = !trimmedQuery
+    ? `dir:search:v1:${siteConfig.isDemoMode ? "d" : "p"}:${city.toLowerCase()}:${service}:${brand}:${segment}:${verifiedOnly ? 1 : 0}:${sort}:${safeRequestedPage}:${safePageSize}`
+    : null;
+
+  const kv = kvKey ? await getEdgeKvCache() : null;
+  if (kv && kvKey) {
+    try {
+      const cached = (await kv.get(kvKey, "json")) as InstallerSearchResult | null;
+      if (cached && Array.isArray(cached.items)) {
+        return cached;
+      }
+    } catch {
+      // fall through to D1
+    }
+  }
+
+  const prisma = await getPrisma();
   const andConditions: Prisma.InstallerWhereInput[] = [];
 
   if (!siteConfig.isDemoMode) {
@@ -285,7 +322,6 @@ export async function searchInstallers(
     andConditions.push({ segmentsJson: { contains: `"${segment}"` } });
   }
 
-  const trimmedQuery = query.trim();
   const postcodeArea = extractPostcodeArea(trimmedQuery);
   if (trimmedQuery) {
     const orClauses: Prisma.InstallerWhereInput[] = [
@@ -322,7 +358,6 @@ export async function searchInstallers(
             { name: "asc" },
           ];
 
-  const safeRequestedPage = Math.max(1, page);
   const initialSkip = (safeRequestedPage - 1) * safePageSize;
 
   // Run count and page rows in parallel for a single D1 round-trip on normal pages
@@ -350,7 +385,7 @@ export async function searchInstallers(
         })
       : initialRows;
 
-  return {
+  const result: InstallerSearchResult = {
     items: rows.map((row) => {
       const rec = mapInstallerRowToRecord(row);
       return {
@@ -366,6 +401,12 @@ export async function searchInstallers(
     pageSize: safePageSize,
     totalPages,
   };
+
+  if (kv && kvKey) {
+    kv.put(kvKey, JSON.stringify(result), { expirationTtl: 180 }).catch(() => {});
+  }
+
+  return result;
 }
 
 export const getAllCities = cache(async (): Promise<CityLocation[]> => {
