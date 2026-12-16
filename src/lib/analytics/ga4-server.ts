@@ -32,6 +32,7 @@ export interface AnalyticsDashboardPayload {
   ok: true;
   configured: true;
   range: AnalyticsRange;
+  dataMode?: "historical" | "realtime_fallback";
   generatedAt: string;
   propertyId: string;
   measurementId: string;
@@ -558,10 +559,123 @@ export async function fetchGa4AnalyticsDashboard(
     .filter((p) => p.users > 0)
     .slice(0, 6);
 
+  // If GA4 historical batch reports are still empty (first 12-24h of a new property)
+  // but live realtime users are active, enrich the dashboard with real 30-min GA4 Realtime data.
+  if (visitorsNow === 0 && pageViewsNow === 0 && realtimeTotal > 0) {
+    const [
+      rtSummaryRes,
+      rtSeriesRes,
+      rtCountriesRes,
+      rtCitiesRes,
+      rtDevicesRes,
+      rtEventsRes,
+    ] = await Promise.all([
+      runGa4Endpoint(config.propertyId, accessToken, "runRealtimeReport", {
+        metrics: [
+          { name: "activeUsers" },
+          { name: "screenPageViews" },
+          { name: "eventCount" },
+        ],
+      }).catch((): Ga4RunReportResponse => ({ rows: [] })),
+      runGa4Endpoint(config.propertyId, accessToken, "runRealtimeReport", {
+        dimensions: [{ name: "minutesAgo" }],
+        metrics: [{ name: "activeUsers" }, { name: "screenPageViews" }],
+        limit: 30,
+      }).catch((): Ga4RunReportResponse => ({ rows: [] })),
+      runGa4Endpoint(config.propertyId, accessToken, "runRealtimeReport", {
+        dimensions: [{ name: "country" }],
+        metrics: [{ name: "activeUsers" }],
+        orderBys: [{ metric: { metricName: "activeUsers" }, desc: true }],
+        limit: 12,
+      }).catch((): Ga4RunReportResponse => ({ rows: [] })),
+      runGa4Endpoint(config.propertyId, accessToken, "runRealtimeReport", {
+        dimensions: [{ name: "city" }],
+        metrics: [{ name: "activeUsers" }],
+        orderBys: [{ metric: { metricName: "activeUsers" }, desc: true }],
+        limit: 12,
+      }).catch((): Ga4RunReportResponse => ({ rows: [] })),
+      runGa4Endpoint(config.propertyId, accessToken, "runRealtimeReport", {
+        dimensions: [{ name: "deviceCategory" }],
+        metrics: [{ name: "activeUsers" }],
+        orderBys: [{ metric: { metricName: "activeUsers" }, desc: true }],
+        limit: 6,
+      }).catch((): Ga4RunReportResponse => ({ rows: [] })),
+      runGa4Endpoint(config.propertyId, accessToken, "runRealtimeReport", {
+        dimensions: [{ name: "eventName" }],
+        metrics: [{ name: "eventCount" }, { name: "activeUsers" }],
+        orderBys: [{ metric: { metricName: "eventCount" }, desc: true }],
+        limit: 12,
+      }).catch((): Ga4RunReportResponse => ({ rows: [] })),
+    ]);
+
+    const rtRow = rtSummaryRes.rows?.[0]?.metricValues ?? [];
+    const rtUsers = toNum(rtRow[0]?.value) || realtimeTotal;
+    const rtViews = toNum(rtRow[1]?.value);
+
+    const byMinute = new Map<number, { visitors: number; pageViews: number }>();
+    for (const row of rtSeriesRes.rows ?? []) {
+      const m = Number.parseInt(row.dimensionValues?.[0]?.value ?? "", 10);
+      if (Number.isFinite(m) && m >= 0 && m < 30) {
+        byMinute.set(m, {
+          visitors: toNum(row.metricValues?.[0]?.value),
+          pageViews: toNum(row.metricValues?.[1]?.value),
+        });
+      }
+    }
+
+    const rtSeries: AnalyticsSeriesPoint[] = [];
+    for (let m = 29; m >= 0; m--) {
+      const entry = byMinute.get(m);
+      rtSeries.push({
+        key: String(m),
+        label: m === 0 ? "Now" : `${m}m ago`,
+        visitors: entry?.visitors ?? 0,
+        pageViews: entry?.pageViews ?? 0,
+        sessions: entry?.visitors ?? 0,
+      });
+    }
+
+    return {
+      ok: true,
+      configured: true,
+      range,
+      dataMode: "realtime_fallback",
+      generatedAt: new Date().toISOString(),
+      propertyId: config.propertyId,
+      measurementId: config.measurementId,
+      realtime: {
+        activeUsers: rtUsers,
+        activePages,
+      },
+      kpis: {
+        visitors: buildKpi(rtUsers, 0),
+        pageViews: buildKpi(rtViews, 0),
+        sessions: buildKpi(rtUsers, 0),
+        bounceRate: buildKpi(0, 0),
+        avgSessionDuration: buildKpi(0, 0),
+        newUsers: buildKpi(rtUsers, 0),
+        engagementRate: buildKpi(100, 0),
+      },
+      series: rtSeries,
+      pages: mapBreakdown(realtimeRes, rtUsers, { cleanEmptyLabel: "/" }),
+      landingPages: mapBreakdown(realtimeRes, rtUsers, { cleanEmptyLabel: "/" }),
+      referrers: [],
+      channels: [],
+      campaigns: [],
+      countries: mapBreakdown(rtCountriesRes, rtUsers),
+      cities: mapBreakdown(rtCitiesRes, rtUsers),
+      devices: mapBreakdown(rtDevicesRes, rtUsers),
+      browsers: [],
+      operatingSystems: [],
+      events: mapBreakdown(rtEventsRes, 0, { includeViewsMetricIndex: 1 }),
+    };
+  }
+
   return {
     ok: true,
     configured: true,
     range,
+    dataMode: "historical",
     generatedAt: new Date().toISOString(),
     propertyId: config.propertyId,
     measurementId: config.measurementId,

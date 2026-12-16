@@ -1149,6 +1149,21 @@ GOOGLE_REFRESH_TOKEN="YOUR_REFRESH_TOKEN"`}
         </div>
       ) : null}
 
+      {/* Live 30-Min Realtime Fallback Info Strip */}
+      {!previewSample && activeData?.dataMode === "realtime_fallback" ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal/30 bg-mint/25 px-4 py-3 text-xs text-obsidian">
+          <div className="flex items-center gap-2.5">
+            <Radio className="h-4 w-4 shrink-0 text-teal" aria-hidden="true" />
+            <p>
+              <strong>Live 30-minute Realtime stream active</strong> — displaying
+              live visitors, page views, countries, cities, devices &amp; events.
+              Full historical {rangeMeta.label} reports &amp; referrers populate
+              automatically once GA4 completes its first 12–24h batch sync.
+            </p>
+          </div>
+        </div>
+      ) : null}
+
       {/* Brand-New Connected Property Info Strip */}
       {isBrandNewEmptyLive ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal/30 bg-mint/25 px-4 py-3 text-xs text-obsidian">
