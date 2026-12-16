@@ -248,6 +248,11 @@ interface KvCacheBinding {
   put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
 }
 
+const MEMORY_SEARCH_CACHE = new Map<
+  string,
+  { expiresAt: number; value: InstallerSearchResult }
+>();
+
 async function getEdgeKvCache(): Promise<KvCacheBinding | null> {
   try {
     const mod = (await import(
@@ -261,8 +266,8 @@ async function getEdgeKvCache(): Promise<KvCacheBinding | null> {
 
 /**
  * SQL-first paginated installer search — pushes all filters, sorting, and pagination
- * directly into SQLite / Cloudflare D1, backed by globally replicated Cloudflare KV
- * edge caching (180s TTL) for non-free-text directory views so /installers loads in ~50ms.
+ * directly into SQLite / Cloudflare D1, backed by L1 isolate RAM (60s) + L2 global
+ * Cloudflare KV edge cache (300s) for non-free-text directory views.
  */
 export async function searchInstallers(
   params: InstallerSearchParams = {}
@@ -283,16 +288,28 @@ export async function searchInstallers(
   const safePageSize = Math.max(1, Math.min(pageSize, 24));
   const safeRequestedPage = Math.max(1, page);
 
-  // Edge KV cache for directory browse & filter views (no free-text query)
+  // L1 RAM + L2 Edge KV cache for directory browse & filter views (no free-text query)
   const kvKey = !trimmedQuery
-    ? `dir:search:v1:${siteConfig.isDemoMode ? "d" : "p"}:${city.toLowerCase()}:${service}:${brand}:${segment}:${verifiedOnly ? 1 : 0}:${sort}:${safeRequestedPage}:${safePageSize}`
+    ? `dir:search:v2:${siteConfig.isDemoMode ? "d" : "p"}:${city.toLowerCase()}:${service}:${brand}:${segment}:${verifiedOnly ? 1 : 0}:${sort}:${safeRequestedPage}:${safePageSize}`
     : null;
+
+  if (kvKey) {
+    const mem = MEMORY_SEARCH_CACHE.get(kvKey);
+    if (mem && mem.expiresAt > Date.now()) {
+      return mem.value;
+    }
+  }
 
   const kv = kvKey ? await getEdgeKvCache() : null;
   if (kv && kvKey) {
     try {
       const cached = (await kv.get(kvKey, "json")) as InstallerSearchResult | null;
       if (cached && Array.isArray(cached.items)) {
+        if (MEMORY_SEARCH_CACHE.size > 60) MEMORY_SEARCH_CACHE.clear();
+        MEMORY_SEARCH_CACHE.set(kvKey, {
+          expiresAt: Date.now() + 60_000,
+          value: cached,
+        });
         return cached;
       }
     } catch {
@@ -402,8 +419,20 @@ export async function searchInstallers(
     totalPages,
   };
 
+  if (kvKey) {
+    if (MEMORY_SEARCH_CACHE.size > 60) MEMORY_SEARCH_CACHE.clear();
+    MEMORY_SEARCH_CACHE.set(kvKey, {
+      expiresAt: Date.now() + 60_000,
+      value: result,
+    });
+  }
+
   if (kv && kvKey) {
-    kv.put(kvKey, JSON.stringify(result), { expirationTtl: 180 }).catch(() => {});
+    try {
+      await kv.put(kvKey, JSON.stringify(result), { expirationTtl: 300 });
+    } catch {
+      // ignore KV write errors
+    }
   }
 
   return result;
