@@ -3,7 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Scale, X } from "lucide-react";
 import type { InstallerRecord } from "@/types/installer";
 
@@ -183,34 +182,23 @@ export function CompareProvider({ children }: { children: React.ReactNode }) {
       {children}
 
       {/* Accessible toast feedback */}
-      <AnimatePresence>
-        {toast ? (
-          <motion.div
-            role="status"
-            aria-live="polite"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8 }}
-            transition={{ duration: 0.16 }}
-            className="fixed right-4 top-20 z-50 max-w-sm rounded-xl border border-teal/40 bg-obsidian px-4 py-3 text-xs font-medium text-white shadow-lg"
-          >
-            {toast}
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+      {toast ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed right-4 top-20 z-50 max-w-sm rounded-xl border border-teal/40 bg-obsidian px-4 py-3 text-xs font-medium text-white shadow-lg"
+        >
+          {toast}
+        </div>
+      ) : null}
 
       {/* Floating Comparison Dock (hidden on /compare and /admin) */}
-      <AnimatePresence>
-        {items.length > 0 && !hideDock ? (
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 24 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            role="region"
-            aria-label="Installer comparison dock"
-            className="fixed inset-x-3 bottom-4 z-40 mx-auto max-w-4xl rounded-2xl border border-teal/40 bg-obsidian/95 p-3 text-white shadow-2xl backdrop-blur-md sm:inset-x-6 sm:p-4"
-          >
+      {items.length > 0 && !hideDock ? (
+        <div
+          role="region"
+          aria-label="Installer comparison dock"
+          className="fixed inset-x-3 bottom-4 z-40 mx-auto max-w-4xl rounded-2xl border border-teal/40 bg-obsidian/95 p-3 text-white shadow-2xl backdrop-blur-md sm:inset-x-6 sm:p-4"
+        >
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-aqua/15 px-2.5 py-1 text-xs font-semibold text-aqua tabular-nums">
@@ -255,9 +243,8 @@ export function CompareProvider({ children }: { children: React.ReactNode }) {
                 </Link>
               </div>
             </div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+          </div>
+      ) : null}
     </CompareContext.Provider>
   );
 }

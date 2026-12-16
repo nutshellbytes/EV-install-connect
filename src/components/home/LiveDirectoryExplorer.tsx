@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowUpRight,
   ChevronLeft,
@@ -41,6 +40,17 @@ export function LiveDirectoryExplorer({
   const [activeSlug, setActiveSlug] = React.useState<string>(
     cities[0]?.slug ?? "london"
   );
+  const [cityCache, setCityCache] = React.useState<
+    Record<string, InstallerRecord[]>
+  >(() => {
+    const map: Record<string, InstallerRecord[]> = {};
+    for (const inst of installers) {
+      if (!map[inst.citySlug]) map[inst.citySlug] = [];
+      map[inst.citySlug]!.push(inst);
+    }
+    return map;
+  });
+  const [loadingCity, setLoadingCity] = React.useState<string | null>(null);
   const [showAllCities, setShowAllCities] = React.useState(false);
   const [canScrollLeft, setCanScrollLeft] = React.useState(false);
   const [canScrollRight, setCanScrollRight] = React.useState(false);
@@ -82,6 +92,26 @@ export function LiveDirectoryExplorer({
         block: "nearest",
       });
     }
+    if (!cityCache[slug]) {
+      setLoadingCity(slug);
+      fetch(`/api/installers/search?city=${encodeURIComponent(slug)}&limit=4`)
+        .then((res) =>
+          res.ok
+            ? (res.json() as Promise<{ items?: InstallerRecord[] }>)
+            : null
+        )
+        .then((data) => {
+          if (data?.items) {
+            setCityCache((prev) => ({ ...prev, [slug]: data.items! }));
+          }
+        })
+        .catch(() => {
+          // keep empty fallback on network failure
+        })
+        .finally(() => {
+          setLoadingCity((cur) => (cur === slug ? null : cur));
+        });
+    }
   }
 
   const activeCity =
@@ -89,7 +119,7 @@ export function LiveDirectoryExplorer({
 
   const cityInstallers = React.useMemo(() => {
     if (!activeCity) return installers.slice(0, 4);
-    const matches = installers.filter((i) => i.citySlug === activeCity.slug);
+    const matches = cityCache[activeCity.slug] ?? [];
     return [...matches]
       .sort((a, b) => {
         const score = (x: InstallerRecord) =>
@@ -100,7 +130,7 @@ export function LiveDirectoryExplorer({
         return score(b) - score(a);
       })
       .slice(0, 4);
-  }, [installers, activeCity]);
+  }, [installers, cityCache, activeCity]);
 
   const grandTotal = totalInstallersCount ?? installers.length;
 
@@ -187,27 +217,16 @@ export function LiveDirectoryExplorer({
                     aria-selected={isActive}
                     onClick={(e) => handleSelectCity(c.slug, e.currentTarget)}
                     className={cn(
-                      "relative inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer sm:gap-2 sm:px-4 sm:py-2",
+                      "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer sm:gap-2 sm:px-4 sm:py-2",
                       isActive
-                        ? "border border-obsidian text-aqua"
+                        ? "border border-obsidian bg-obsidian text-aqua"
                         : "border border-border bg-canvas text-obsidian hover:border-obsidian/30 hover:bg-mint/45"
                     )}
                   >
-                    {isActive ? (
-                      <motion.span
-                        layoutId="city-spotlight-pill"
-                        transition={{
-                          type: "spring",
-                          stiffness: 440,
-                          damping: 34,
-                        }}
-                        className="absolute inset-0 rounded-full bg-obsidian"
-                      />
-                    ) : null}
-                    <span className="relative z-10">{c.name}</span>
+                    <span>{c.name}</span>
                     <span
                       className={cn(
-                        "relative z-10 text-[11px] tabular-nums",
+                        "text-[11px] tabular-nums",
                         isActive ? "text-white/70" : "text-muted"
                       )}
                     >
@@ -265,15 +284,13 @@ export function LiveDirectoryExplorer({
         </div>
 
         {/* Swiss-Poster Split: Left Mint City DNO Poster (5 cols) + Right Magazine Contractor Roster (7 cols) */}
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={activeCity.slug}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
-            className="mt-5 grid gap-4 sm:mt-7 sm:gap-6 lg:grid-cols-12 lg:items-stretch"
-          >
+        <div
+          key={activeCity.slug}
+          className={cn(
+            "mt-5 grid gap-4 transition-opacity duration-150 sm:mt-7 sm:gap-6 lg:grid-cols-12 lg:items-stretch",
+            loadingCity === activeCity.slug && "opacity-75"
+          )}
+        >
             {/* Left (5 cols): Sculptural #ADEED9 Mint City & DNO Poster Card */}
             <div className="flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl bg-mint p-5 text-obsidian sm:rounded-[26px] sm:p-8 lg:col-span-5 lg:p-9">
               <div>
@@ -486,8 +503,7 @@ export function LiveDirectoryExplorer({
                 </Link>
               </div>
             </div>
-          </motion.div>
-        </AnimatePresence>
+          </div>
       </div>
     </section>
   );

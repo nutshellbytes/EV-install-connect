@@ -63,8 +63,9 @@ export async function getLiveInstallerSitemapEntries(): Promise<
 }
 
 /**
- * Ultra-fast homepage query: uses SQL GROUP BY + window function + single SQL brand aggregation
- * + parallel 35-ID chunks (staying well under D1's 100 bind-param limit) — reads ~100 rows instead of 5,600+.
+ * Ultra-fast homepage query: uses SQL GROUP BY + single SQL brand aggregation
+ * + top-4 query for the initial city only (London). Other cities load on-demand
+ * via /api/installers/search so homepage HTML stays lean (~120 KB instead of 385 KB).
  */
 export async function getHomeDirectoryOverview(): Promise<{
   cities: Array<{ city: CityLocation; installerCount: number }>;
@@ -73,67 +74,55 @@ export async function getHomeDirectoryOverview(): Promise<{
   brandCounts: Partial<Record<ChargerBrandSlug, number>>;
 }> {
   const prisma = await getPrisma();
+  const initialCitySlug = UK_CITIES[0]?.slug ?? "london";
 
-  const [allCities, cityGroupRows, topIdRows, brandSumRows] = await Promise.all([
-    getAllCities(),
-    prisma.installer.groupBy({
-      by: ["citySlug"],
-      where: siteConfig.isDemoMode ? {} : { isDemoRecord: false },
-      _count: { _all: true },
-    }),
-    siteConfig.isDemoMode
-      ? prisma.$queryRaw<Array<{ id: string }>>`
-          SELECT id FROM (
-            SELECT id,
-              ROW_NUMBER() OVER (
-                PARTITION BY citySlug
-                ORDER BY certificationIndependentlyVerified DESC,
-                         companyClaimed DESC,
-                         lastUpdatedAt DESC,
-                         name ASC
-              ) AS rn
-            FROM Installer
-          ) WHERE rn <= 4
-        `
-      : prisma.$queryRaw<Array<{ id: string }>>`
-          SELECT id FROM (
-            SELECT id,
-              ROW_NUMBER() OVER (
-                PARTITION BY citySlug
-                ORDER BY certificationIndependentlyVerified DESC,
-                         companyClaimed DESC,
-                         lastUpdatedAt DESC,
-                         name ASC
-              ) AS rn
-            FROM Installer
-            WHERE isDemoRecord = 0
-          ) WHERE rn <= 4
-        `,
-    prisma.$queryRaw<
-      Array<{
-        ohme: number;
-        hypervolt: number;
-        zappi: number;
-        podpoint: number;
-        andersen: number;
-        easee: number;
-        zaptec: number;
-        rolec: number;
-      }>
-    >`
-      SELECT
-        SUM(CASE WHEN chargerBrandsJson LIKE '%"ohme"%' THEN 1 ELSE 0 END) AS ohme,
-        SUM(CASE WHEN chargerBrandsJson LIKE '%"hypervolt"%' THEN 1 ELSE 0 END) AS hypervolt,
-        SUM(CASE WHEN chargerBrandsJson LIKE '%"myenergi-zappi"%' THEN 1 ELSE 0 END) AS zappi,
-        SUM(CASE WHEN chargerBrandsJson LIKE '%"pod-point"%' THEN 1 ELSE 0 END) AS podpoint,
-        SUM(CASE WHEN chargerBrandsJson LIKE '%"andersen"%' THEN 1 ELSE 0 END) AS andersen,
-        SUM(CASE WHEN chargerBrandsJson LIKE '%"easee"%' THEN 1 ELSE 0 END) AS easee,
-        SUM(CASE WHEN chargerBrandsJson LIKE '%"zaptec"%' THEN 1 ELSE 0 END) AS zaptec,
-        SUM(CASE WHEN chargerBrandsJson LIKE '%"rolec"%' THEN 1 ELSE 0 END) AS rolec
-      FROM Installer
-      WHERE isDemoRecord = 0
-    `,
-  ]);
+  const [allCities, cityGroupRows, initialCityRows, brandSumRows] =
+    await Promise.all([
+      getAllCities(),
+      prisma.installer.groupBy({
+        by: ["citySlug"],
+        where: siteConfig.isDemoMode ? {} : { isDemoRecord: false },
+        _count: { _all: true },
+      }),
+      prisma.installer.findMany({
+        where: {
+          citySlug: initialCitySlug,
+          ...(!siteConfig.isDemoMode ? { isDemoRecord: false } : {}),
+        },
+        include: INSTALLER_LIST_INCLUDE,
+        orderBy: [
+          { certificationIndependentlyVerified: "desc" },
+          { companyClaimed: "desc" },
+          { lastUpdatedAt: "desc" },
+          { name: "asc" },
+        ],
+        take: 4,
+      }),
+      prisma.$queryRaw<
+        Array<{
+          ohme: number;
+          hypervolt: number;
+          zappi: number;
+          podpoint: number;
+          andersen: number;
+          easee: number;
+          zaptec: number;
+          rolec: number;
+        }>
+      >`
+        SELECT
+          SUM(CASE WHEN chargerBrandsJson LIKE '%"ohme"%' THEN 1 ELSE 0 END) AS ohme,
+          SUM(CASE WHEN chargerBrandsJson LIKE '%"hypervolt"%' THEN 1 ELSE 0 END) AS hypervolt,
+          SUM(CASE WHEN chargerBrandsJson LIKE '%"myenergi-zappi"%' THEN 1 ELSE 0 END) AS zappi,
+          SUM(CASE WHEN chargerBrandsJson LIKE '%"pod-point"%' THEN 1 ELSE 0 END) AS podpoint,
+          SUM(CASE WHEN chargerBrandsJson LIKE '%"andersen"%' THEN 1 ELSE 0 END) AS andersen,
+          SUM(CASE WHEN chargerBrandsJson LIKE '%"easee"%' THEN 1 ELSE 0 END) AS easee,
+          SUM(CASE WHEN chargerBrandsJson LIKE '%"zaptec"%' THEN 1 ELSE 0 END) AS zaptec,
+          SUM(CASE WHEN chargerBrandsJson LIKE '%"rolec"%' THEN 1 ELSE 0 END) AS rolec
+        FROM Installer
+        WHERE isDemoRecord = 0
+      `,
+    ]);
 
   const cityCounts = new Map<string, number>();
   let totalInstallersCount = 0;
@@ -142,30 +131,8 @@ export async function getHomeDirectoryOverview(): Promise<{
     totalInstallersCount += g._count._all;
   }
 
-  // Parallel 35-ID chunks so D1 never exceeds SQLITE_MAX_VARIABLE_NUMBER (100)
-  const topIds = topIdRows.map((r) => r.id);
-  const idChunks: string[][] = [];
-  for (let i = 0; i < topIds.length; i += 35) {
-    idChunks.push(topIds.slice(i, i + 35));
-  }
-
-  const chunkedResults = await Promise.all(
-    idChunks.map((chunk) =>
-      prisma.installer.findMany({
-        where: { id: { in: chunk } },
-        include: INSTALLER_LIST_INCLUDE,
-        orderBy: [
-          { certificationIndependentlyVerified: "desc" },
-          { companyClaimed: "desc" },
-          { lastUpdatedAt: "desc" },
-          { name: "asc" },
-        ],
-      })
-    )
-  );
-
-  // Strip verbose prose fields not rendered in homepage preview rows to cut HTML payload size
-  const previewInstallers = chunkedResults.flat().map((row) => {
+  // Strip verbose prose fields not rendered in homepage preview rows
+  const previewInstallers = initialCityRows.map((row) => {
     const rec = mapInstallerRowToRecord(row);
     return {
       ...rec,

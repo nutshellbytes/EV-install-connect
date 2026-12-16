@@ -3,7 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { ButtonLink } from "@/components/ui/Button";
@@ -43,16 +42,11 @@ export function MobileNavigation() {
         )}
       </button>
 
-      <AnimatePresence>
-        {open ? (
-          <motion.div
-            id="mobile-primary-nav"
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.16 }}
-            className="absolute inset-x-0 top-full z-40 border-b border-border bg-white px-4 pb-6 pt-4 shadow-lg"
-          >
+      {open ? (
+        <div
+          id="mobile-primary-nav"
+          className="absolute inset-x-0 top-full z-40 border-b border-border bg-white px-4 pb-6 pt-4 shadow-lg"
+        >
             <nav aria-label="Mobile primary navigation" className="flex flex-col space-y-1">
               {siteConfig.navigation.primary.map((item) => {
                 const isActive =
@@ -82,9 +76,8 @@ export function MobileNavigation() {
                 List your business
               </ButtonLink>
             </div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+        </div>
+      ) : null}
     </div>
   );
 }

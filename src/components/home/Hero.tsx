@@ -1,9 +1,7 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Check, Zap } from "lucide-react";
 import {
   InstallerSearch,
@@ -41,13 +39,17 @@ const PHOTO_SCENES = [
   {
     id: "home",
     label: "7kW Home & Solar",
-    src: "/images/hero-residential-uk.jpg",
+    src: "/images/hero-residential-uk.webp",
+    srcSet:
+      "/images/hero-residential-uk-sm.webp 720w, /images/hero-residential-uk.webp 1120w",
     alt: "Residential EV wallbox charger neatly installed on a British brick home driveway next to an electric vehicle",
   },
   {
     id: "workplace",
     label: "22kW Workplace",
-    src: "/images/commercial-workplace-uk.jpg",
+    src: "/images/commercial-workplace-uk.webp",
+    srcSet:
+      "/images/commercial-workplace-uk-sm.webp 720w, /images/commercial-workplace-uk.webp 1120w",
     alt: "Dual-socket commercial EV pedestal chargers installed along a modern UK workplace car park",
   },
 ] as const;
@@ -167,26 +169,20 @@ export function Hero({ cities, services, dnoLookup }: HeroProps) {
         {/* Gallery-Grade 3-Piece Asymmetric Palette Collage */}
         <div className="relative z-10 mt-10 grid gap-4 lg:grid-cols-12 lg:items-stretch">
           {/* Piece 1 (6 cols): Interactive Home ↔ Workplace UK Photography Switcher */}
-          <div className="relative min-h-[290px] overflow-hidden rounded-[22px] border border-border bg-tint sm:min-h-[360px] lg:col-span-6">
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.div
-                key={activeScene.id}
-                initial={{ opacity: 0, scale: 1.02 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.35, ease: "easeOut" }}
-                className="absolute inset-0"
-              >
-                <Image
-                  src={activeScene.src}
-                  alt={activeScene.alt}
-                  fill
-                  priority={activeScene.id === "home"}
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover object-center"
-                />
-              </motion.div>
-            </AnimatePresence>
+          <div className="relative min-h-[260px] overflow-hidden rounded-[22px] border border-border bg-tint sm:min-h-[360px] lg:col-span-6">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              key={activeScene.id}
+              src={activeScene.src}
+              srcSet={activeScene.srcSet}
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              alt={activeScene.alt}
+              width={1120}
+              height={630}
+              fetchPriority={activeScene.id === "home" ? "high" : "auto"}
+              decoding={activeScene.id === "home" ? "sync" : "async"}
+              className="absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-200"
+            />
 
             <div
               role="group"
@@ -202,31 +198,20 @@ export function Hero({ cities, services, dnoLookup }: HeroProps) {
                     aria-pressed={active}
                     onClick={() => setSceneId(scene.id)}
                     className={cn(
-                      "relative inline-flex items-center gap-1.5 rounded-full px-3 py-1 transition-colors cursor-pointer",
+                      "inline-flex items-center gap-1.5 rounded-full px-3 py-1 transition-colors cursor-pointer",
                       active
-                        ? "text-white"
+                        ? "bg-obsidian text-white"
                         : "text-obsidian/75 hover:text-obsidian"
                     )}
                   >
-                    {active ? (
-                      <motion.span
-                        layoutId="hero-scene-pill"
-                        transition={{
-                          type: "spring",
-                          stiffness: 420,
-                          damping: 32,
-                        }}
-                        className="absolute inset-0 rounded-full bg-obsidian"
-                      />
-                    ) : null}
                     <span
                       className={cn(
-                        "relative z-10 h-1.5 w-1.5 rounded-full",
+                        "h-1.5 w-1.5 rounded-full",
                         active ? "bg-aqua" : "bg-teal"
                       )}
                       aria-hidden="true"
                     />
-                    <span className="relative z-10">{scene.label}</span>
+                    <span>{scene.label}</span>
                   </button>
                 );
               })}
@@ -263,59 +248,39 @@ export function Hero({ cities, services, dnoLookup }: HeroProps) {
                         aria-pressed={isActive}
                         onClick={() => setSelectedSlug(item.citySlug)}
                         className={cn(
-                          "relative rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums transition-colors cursor-pointer",
+                          "rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums transition-colors cursor-pointer",
                           isActive
-                            ? "text-aqua"
+                            ? "bg-obsidian text-aqua"
                             : "bg-white/75 text-obsidian hover:bg-white"
                         )}
                       >
-                        {isActive ? (
-                          <motion.span
-                            layoutId="hero-dno-pill"
-                            transition={{
-                              type: "spring",
-                              stiffness: 450,
-                              damping: 32,
-                            }}
-                            className="absolute inset-0 rounded-full bg-obsidian"
-                          />
-                        ) : null}
-                        <span className="relative z-10">{item.code}</span>
+                        {item.code}
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={activeDno.slug}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.16, ease: "easeOut" }}
-                  className="mt-5 border-t border-obsidian/15 pt-4"
+              <div className="mt-5 border-t border-obsidian/15 pt-4">
+                <p className="text-[11px] font-medium text-obsidian/70">
+                  {activeDno.name} network operator
+                </p>
+                <p className="mt-1 font-[family-name:var(--font-display)] text-lg font-bold leading-snug text-obsidian">
+                  {activeDno.dnoName}
+                </p>
+                {activeDno.dnoNote ? (
+                  <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-obsidian/75">
+                    {activeDno.dnoNote}
+                  </p>
+                ) : null}
+                <Link
+                  href={`/ev-charger-installers/${activeDno.slug}`}
+                  className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-obsidian underline decoration-obsidian/40 underline-offset-4 hover:decoration-obsidian"
                 >
-                  <p className="text-[11px] font-medium text-obsidian/70">
-                    {activeDno.name} network operator
-                  </p>
-                  <p className="mt-1 font-[family-name:var(--font-display)] text-lg font-bold leading-snug text-obsidian">
-                    {activeDno.dnoName}
-                  </p>
-                  {activeDno.dnoNote ? (
-                    <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-obsidian/75">
-                      {activeDno.dnoNote}
-                    </p>
-                  ) : null}
-                  <Link
-                    href={`/ev-charger-installers/${activeDno.slug}`}
-                    className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-obsidian underline decoration-obsidian/40 underline-offset-4 hover:decoration-obsidian"
-                  >
-                    See {activeDno.name} installers
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
-                </motion.div>
-              </AnimatePresence>
+                  See {activeDno.name} installers
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           ) : null}
 

@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { ArrowUpRight, Building2, Home, KeyRound, Sun } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 
@@ -157,25 +156,14 @@ export function InstallationPlanner() {
                   aria-selected={isSelected}
                   onClick={() => setScenarioId(s.id)}
                   className={cn(
-                    "relative inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition-colors cursor-pointer",
+                    "inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition-colors cursor-pointer",
                     isSelected
-                      ? "text-obsidian"
+                      ? "bg-aqua text-obsidian"
                       : "text-white/75 hover:text-white"
                   )}
                 >
-                  {isSelected ? (
-                    <motion.span
-                      layoutId="planner-scenario-tab"
-                      transition={{
-                        type: "spring",
-                        stiffness: 440,
-                        damping: 34,
-                      }}
-                      className="absolute inset-0 rounded-full bg-aqua"
-                    />
-                  ) : null}
-                  <Icon className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
-                  <span className="relative z-10">{s.label}</span>
+                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{s.label}</span>
                   {s.badge ? (
                     <span
                       className={cn(

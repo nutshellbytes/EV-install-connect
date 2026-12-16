@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { Minus, Plus } from "lucide-react";
 
 export interface FaqItem {
@@ -58,22 +57,11 @@ export function HomeFaq({
                       )}
                     </span>
                   </button>
-                  <AnimatePresence initial={false}>
-                    {isOpen ? (
-                      <motion.div
-                        key="answer"
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.18, ease: "easeOut" }}
-                        className="overflow-hidden"
-                      >
-                        <div className="pb-5 pr-10 text-sm leading-relaxed text-ink/80 sm:text-base">
-                          {faq.answer}
-                        </div>
-                      </motion.div>
-                    ) : null}
-                  </AnimatePresence>
+                  {isOpen ? (
+                    <div className="pb-5 pr-10 text-sm leading-relaxed text-ink/80 sm:text-base">
+                      {faq.answer}
+                    </div>
+                  ) : null}
                 </div>
               );
             })}

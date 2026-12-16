@@ -167,6 +167,7 @@ export function CompanyAvatar({
           alt={`${name} logo`}
           loading="lazy"
           decoding="async"
+          fetchPriority="low"
           referrerPolicy="no-referrer"
           onError={() => setSourceIndex((prev) => prev + 1)}
           onLoad={(e) => {
