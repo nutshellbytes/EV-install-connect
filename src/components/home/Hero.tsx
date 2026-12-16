@@ -41,7 +41,7 @@ const PHOTO_SCENES = [
     label: "7kW Home & Solar",
     src: "/images/hero-residential-uk.webp",
     srcSet:
-      "/images/hero-residential-uk-sm.webp 720w, /images/hero-residential-uk.webp 1120w",
+      "/images/hero-residential-uk-sm.webp 820w, /images/hero-residential-uk.webp 1120w",
     alt: "Residential EV wallbox charger neatly installed on a British brick home driveway next to an electric vehicle",
   },
   {
@@ -49,7 +49,7 @@ const PHOTO_SCENES = [
     label: "22kW Workplace",
     src: "/images/commercial-workplace-uk.webp",
     srcSet:
-      "/images/commercial-workplace-uk-sm.webp 720w, /images/commercial-workplace-uk.webp 1120w",
+      "/images/commercial-workplace-uk-sm.webp 820w, /images/commercial-workplace-uk.webp 1120w",
     alt: "Dual-socket commercial EV pedestal chargers installed along a modern UK workplace car park",
   },
 ] as const;

@@ -85,7 +85,7 @@ export default async function HomePage() {
       <link
         rel="preload"
         as="image"
-        imageSrcSet="/images/hero-residential-uk-sm.webp 720w, /images/hero-residential-uk.webp 1120w"
+        imageSrcSet="/images/hero-residential-uk-sm.webp 820w, /images/hero-residential-uk.webp 1120w"
         imageSizes="(max-width: 1024px) 100vw, 50vw"
         fetchPriority="high"
       />

@@ -130,37 +130,37 @@ export function GoogleAnalytics() {
       role="dialog"
       aria-live="polite"
       aria-label="Analytics cookie preferences"
-      className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-xl rounded-2xl border border-border bg-white p-4 shadow-[0_18px_48px_-20px_rgba(5,25,25,0.35)] sm:bottom-5 sm:p-5"
+      className="fixed inset-x-3 bottom-3 z-[60] mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-border bg-white/95 px-4 py-2.5 shadow-lg backdrop-blur-md sm:bottom-4"
     >
-      <p className="text-sm font-bold text-obsidian">Help us improve EVInstallConnect</p>
-      <p className="mt-1 text-xs leading-relaxed text-ink/75">
-        We use Google Analytics cookies to understand which pages and installers
-        are useful. No advertising cookies. You can change this anytime in our{" "}
-        <a href="/privacy" className="font-semibold text-obsidian underline underline-offset-2">
-          privacy policy
-        </a>
-        .
-      </p>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => {
-            updateConsent("granted");
-            setConsent("granted");
-          }}
-          className="inline-flex h-9 items-center rounded-full bg-obsidian px-4 text-xs font-bold text-white transition-colors hover:bg-forest cursor-pointer"
+      <p className="text-xs leading-snug text-ink/80">
+        We use analytics cookies to improve EVInstallConnect.{" "}
+        <a
+          href="/privacy"
+          className="font-semibold text-obsidian underline underline-offset-2"
         >
-          Accept analytics
-        </button>
+          Privacy policy
+        </a>
+      </p>
+      <div className="flex shrink-0 items-center gap-2">
         <button
           type="button"
           onClick={() => {
             updateConsent("denied");
             setConsent("denied");
           }}
-          className="inline-flex h-9 items-center rounded-full border border-border-strong bg-white px-4 text-xs font-bold text-obsidian transition-colors hover:border-obsidian cursor-pointer"
+          className="inline-flex h-7 items-center rounded-full border border-border-strong bg-white px-3 text-[11px] font-bold text-obsidian transition-colors hover:border-obsidian cursor-pointer"
         >
-          Reject
+          Decline
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            updateConsent("granted");
+            setConsent("granted");
+          }}
+          className="inline-flex h-7 items-center rounded-full bg-obsidian px-3.5 text-[11px] font-bold text-white transition-colors hover:bg-forest cursor-pointer"
+        >
+          Accept
         </button>
       </div>
     </div>
