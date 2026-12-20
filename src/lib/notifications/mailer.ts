@@ -383,6 +383,62 @@ function wrapHtmlEmail(options: {
 </html>`;
 }
 
+export async function sendTransactionalEmail(
+  message: EmailMessage
+): Promise<{
+  delivered: boolean;
+  channel: "cloudflare-email" | "log-only";
+  error?: string;
+}> {
+  const binding = await resolveSendEmailBinding();
+  if (binding) {
+    try {
+      const result = await binding.send({
+        from: parseEmailFrom(),
+        to: message.to,
+        subject: message.subject,
+        text: message.text,
+        html: message.html,
+        ...(message.replyTo ? { replyTo: message.replyTo } : {}),
+      });
+      console.info(
+        JSON.stringify({
+          event: "cloudflare_email_sent",
+          messageId:
+            result && typeof result === "object" && "messageId" in result
+              ? result.messageId ?? null
+              : null,
+          subject: message.subject,
+        })
+      );
+      return { delivered: true, channel: "cloudflare-email" };
+    } catch (error) {
+      const errMsg = error instanceof Error ? error.message : String(error);
+      console.error(
+        JSON.stringify({
+          event: "cloudflare_email_error",
+          message: errMsg,
+          subject: message.subject,
+        })
+      );
+      return {
+        delivered: false,
+        channel: "cloudflare-email",
+        error: errMsg,
+      };
+    }
+  }
+
+  console.info(
+    JSON.stringify({
+      event: "email_log_only",
+      to: message.to,
+      subject: message.subject,
+    })
+  );
+  return { delivered: false, channel: "log-only", error: "EMAIL binding unavailable outside Cloudflare Workers" };
+}
+
 export async function dispatchQuoteNotifications(params: {
   referenceId: string;
   postcode: string;

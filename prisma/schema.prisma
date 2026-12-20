@@ -72,6 +72,7 @@ model Installer {
   reviews                            Review[]
   quoteMatches                       QuoteMatch[]
   claims                             BusinessClaim[]
+  outreachEmails                     OutreachEmail[]
 
   @@index([citySlug])
   @@index([certificationIndependentlyVerified])
@@ -198,4 +199,28 @@ model ContactMessage {
   updatedAt   DateTime @updatedAt
 
   @@index([status, createdAt])
+}
+
+model OutreachEmail {
+  id            String    @id @default(cuid())
+  installerId   String
+  installerSlug String
+  companyName   String
+  citySlug      String
+  cityName      String
+  toEmail       String
+  subject       String
+  templateType  String    @default("claim")
+  status        String    @default("queued")
+  scheduledFor  DateTime
+  sentAt        DateTime?
+  errorMessage  String?
+  replied       Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  installer     Installer @relation(fields: [installerId], references: [id], onDelete: Cascade)
+
+  @@index([status, scheduledFor])
+  @@index([installerId])
+  @@index([toEmail])
 }

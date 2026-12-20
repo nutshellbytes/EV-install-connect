@@ -1355,6 +1355,12 @@ export function AdminDashboard({
             <span>Public site</span>
             <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
           </Link>
+          <Link
+            href="/admin/outreach"
+            className="inline-flex items-center justify-center rounded-lg border border-border bg-white px-2.5 py-1.5 text-xs font-semibold text-obsidian hover:border-forest hover:text-forest"
+          >
+            Outreach
+          </Link>
           {keyRequired ? (
             <button
               type="button"
