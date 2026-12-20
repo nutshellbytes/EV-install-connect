@@ -3,6 +3,7 @@ import { z } from "zod";
 import { verifyAdminAccess } from "@/lib/auth/admin";
 import { getPrisma } from "@/lib/db/prisma";
 import {
+  buildClaimOutreachEmail,
   processDueOutreachEmails,
   queueDailyOutreachBatch,
 } from "@/lib/notifications/outreach";
@@ -86,7 +87,17 @@ export async function GET(request: Request) {
         eligibleInstallers,
       },
       cities,
-      emails,
+      emails: emails.map((row) => {
+        const preview = buildClaimOutreachEmail({
+          companyName: row.companyName,
+          cityName: row.cityName,
+          installerSlug: row.installerSlug,
+        });
+        return {
+          ...row,
+          previewText: preview.text,
+        };
+      }),
     });
   } catch (error) {
     console.error("[admin/outreach GET]", error);

@@ -7,10 +7,12 @@ import {
   CheckCircle2,
   Clock,
   ExternalLink,
+  Eye,
   Mail,
   RefreshCw,
   Send,
   Trash2,
+  X,
   XCircle,
 } from "lucide-react";
 
@@ -38,6 +40,7 @@ interface OutreachEmailRow {
   sentAt: string | null;
   errorMessage: string | null;
   replied: boolean;
+  previewText?: string;
 }
 
 interface CityOption {
@@ -97,6 +100,7 @@ export function OutreachDashboard({
   });
   const [cities, setCities] = useState<CityOption[]>([]);
   const [emails, setEmails] = useState<OutreachEmailRow[]>([]);
+  const [previewRow, setPreviewRow] = useState<OutreachEmailRow | null>(null);
 
   const loadData = useCallback(
     async (filter = statusFilter) => {
@@ -535,6 +539,14 @@ export function OutreachDashboard({
                       </td>
                       <td className="px-6 py-4 text-right">
                         <div className="inline-flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() => setPreviewRow(row)}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-obsidian hover:text-forest"
+                          >
+                            <Eye className="h-3.5 w-3.5" />
+                            View Email
+                          </button>
                           <Link
                             href={`/installers/${row.installerSlug}`}
                             target="_blank"
@@ -568,6 +580,62 @@ export function OutreachDashboard({
           </div>
         </section>
       </div>
+
+      {previewRow ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-obsidian/50 p-4"
+          onClick={() => setPreviewRow(null)}
+        >
+          <div
+            className="w-full max-w-2xl rounded-3xl border border-border bg-white p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                  Email Preview ({previewRow.status})
+                </p>
+                <h3 className="mt-1 text-lg font-bold text-obsidian">
+                  {previewRow.subject}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewRow(null)}
+                className="rounded-lg p-1.5 text-muted hover:bg-canvas hover:text-obsidian"
+                aria-label="Close preview"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-1.5 rounded-xl bg-canvas p-3 text-xs text-muted">
+              <div>
+                <span className="font-semibold text-obsidian">To:</span>{" "}
+                <span className="font-mono text-ink">{previewRow.toEmail}</span>
+              </div>
+              <div>
+                <span className="font-semibold text-obsidian">Reply-To:</span>{" "}
+                support@evinstallconnect.com
+              </div>
+              <div>
+                <span className="font-semibold text-obsidian">Scheduled:</span>{" "}
+                {formatDateTime(previewRow.scheduledFor)}
+              </div>
+              {previewRow.sentAt ? (
+                <div>
+                  <span className="font-semibold text-obsidian">Sent:</span>{" "}
+                  {formatDateTime(previewRow.sentAt)}
+                </div>
+              ) : null}
+            </div>
+
+            <pre className="mt-4 max-h-[55vh] overflow-y-auto whitespace-pre-wrap rounded-2xl border border-border bg-white p-4 font-sans text-sm leading-relaxed text-ink">
+              {previewRow.previewText || "Email body unavailable."}
+            </pre>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
