@@ -33,7 +33,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const installer = await getInstallerBySlug(slug);
   if (!installer) {
-    return { title: "Installer not found" };
+    return {
+      title: "Installer not found",
+      robots: { index: false, follow: false },
+    };
   }
 
   const pageTitle = `${installer.name} | EV Charger Installer in ${installer.cityName}`;

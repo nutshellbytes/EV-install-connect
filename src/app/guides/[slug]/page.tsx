@@ -30,7 +30,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const guide = await getGuideBySlug(slug);
   if (!guide) {
-    return { title: "Guide not found" };
+    return {
+      title: "Guide not found",
+      robots: { index: false, follow: false },
+    };
   }
 
   return {

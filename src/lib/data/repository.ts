@@ -218,29 +218,72 @@ export async function getRelatedInstallers(
   limit = 3
 ): Promise<InstallerRecord[]> {
   const prisma = await getPrisma();
-  const [sameCity, sameRegion] = await Promise.all([
-    prisma.installer.findMany({
+  const liveFilter = !siteConfig.isDemoMode ? { isDemoRecord: false } : {};
+
+  // Use a deterministic slug ring within the same city so every installer
+  // receives balanced internal links instead of always linking to the first 3 rows.
+  const sameCityAfter = await prisma.installer.findMany({
+    where: {
+      id: { not: installer.id },
+      citySlug: installer.citySlug,
+      slug: { gt: installer.slug },
+      ...liveFilter,
+    },
+    include: INSTALLER_LIST_INCLUDE,
+    orderBy: { slug: "asc" },
+    take: limit,
+  });
+
+  const picked = [...sameCityAfter];
+
+  if (picked.length < limit) {
+    const sameCityBefore = await prisma.installer.findMany({
       where: {
-        id: { not: installer.id },
+        id: { notIn: [installer.id, ...picked.map((row) => row.id)] },
         citySlug: installer.citySlug,
+        slug: { lte: installer.slug },
+        ...liveFilter,
       },
       include: INSTALLER_LIST_INCLUDE,
-      take: limit,
-    }),
-    prisma.installer.findMany({
+      orderBy: { slug: "asc" },
+      take: limit - picked.length,
+    });
+    picked.push(...sameCityBefore);
+  }
+
+  if (picked.length < limit) {
+    const sameRegionAfter = await prisma.installer.findMany({
       where: {
-        id: { not: installer.id },
+        id: { notIn: [installer.id, ...picked.map((row) => row.id)] },
         citySlug: { not: installer.citySlug },
         region: installer.region,
+        slug: { gt: installer.slug },
+        ...liveFilter,
       },
       include: INSTALLER_LIST_INCLUDE,
-      take: limit,
-    }),
-  ]);
+      orderBy: { slug: "asc" },
+      take: limit - picked.length,
+    });
+    picked.push(...sameRegionAfter);
+  }
 
-  return [...sameCity, ...sameRegion]
-    .slice(0, limit)
-    .map(mapInstallerRowToRecord);
+  if (picked.length < limit) {
+    const sameRegionBefore = await prisma.installer.findMany({
+      where: {
+        id: { notIn: [installer.id, ...picked.map((row) => row.id)] },
+        citySlug: { not: installer.citySlug },
+        region: installer.region,
+        slug: { lte: installer.slug },
+        ...liveFilter,
+      },
+      include: INSTALLER_LIST_INCLUDE,
+      orderBy: { slug: "asc" },
+      take: limit - picked.length,
+    });
+    picked.push(...sameRegionBefore);
+  }
+
+  return picked.slice(0, limit).map(mapInstallerRowToRecord);
 }
 
 interface KvCacheBinding {

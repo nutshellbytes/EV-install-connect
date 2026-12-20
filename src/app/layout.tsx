@@ -51,7 +51,6 @@ export const metadata: Metadata = {
   creator: siteConfig.name,
   publisher: siteConfig.name,
   alternates: {
-    canonical: "/",
     languages: {
       "en-GB": "/",
     },

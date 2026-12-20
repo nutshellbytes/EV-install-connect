@@ -31,7 +31,10 @@ export async function generateMetadata({
   const { city: slug } = await params;
   const city = await getCityBySlug(slug);
   if (!city) {
-    return { title: "Location not found" };
+    return {
+      title: "Location not found",
+      robots: { index: false, follow: false },
+    };
   }
 
   const indexable = await isCityIndexable(city);
