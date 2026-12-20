@@ -668,4 +668,297 @@ export const EXTRA_EDITORIAL_GUIDES: GuideArticle[] = [
       },
     ],
   },
+  {
+    slug: "home-vs-public-ev-charging-cost-uk",
+    title: "Home vs Public EV Charging Cost in the UK (2026): Real Numbers",
+    excerpt:
+      "Compare UK home EV smart tariff costs against Zapmap average public slow, fast, and rapid charging prices per kWh, per full charge, and per year.",
+    category: "Installation costs",
+    publishedAt: "2026-12-20",
+    updatedAt: "2026-12-20",
+    readingTimeMinutes: 6,
+    authorName: "EVInstallConnect Editorial Team",
+    authorRole: "UK EV Charging Guidance",
+    directAnswer:
+      "Charging a 60kWh EV from empty to full in the UK costs roughly £4 to £6 on an off-peak home EV tariff (7p to 10p/kWh) or £14 to £16 on a standard home rate, compared to an average of £32 on public slow/fast chargers (54p/kWh) and £50 on public rapid/ultra-rapid chargers (83p/kWh).",
+    keyTakeaways: [
+      "According to the Zapmap Price Index, average UK PAYG public rates sit at 54p/kWh for slow/fast (3kW to 49kW) and 83p/kWh for rapid/ultra-rapid (50kW+) chargers.",
+      "Over 8,000 miles a year at 3.5 miles/kWh, switching from rapid public charging to an off-peak home EV tariff saves roughly £1,700+ every year.",
+      "At those savings, a typical £800 to £1,250 home 7kW charger installation pays for itself in well under a year for regular drivers.",
+    ],
+    keywords: [
+      "home vs public EV charging cost UK",
+      "cost to charge electric car at home vs public UK",
+      "Zapmap average public charging price UK",
+      "how much to charge EV at home UK",
+    ],
+    sections: [
+      {
+        id: "uk-charging-rates-compared",
+        heading: "How much does 1 kWh cost at home vs on the public network?",
+        paragraphs: [
+          "The price gap between charging on a UK driveway and using a public pay-as-you-go (PAYG) charger is huge. On the public network, the Zapmap Price Index puts average UK PAYG pricing at 54p per kWh for Standard / Standard Plus chargers (3kW to 49kW) and 83p per kWh for Rapid and Ultra-rapid chargers (50kW and above).",
+          "Top UK rapid networks typically range from around 55p per kWh (for example Tesla Public off-peak/select sites) up to around 93p per kWh on major motorway networks. Subscriptions, off-peak public windows, and roaming cards like Octopus Electroverse can trim those rates, though public charging almost always remains far more expensive than home electricity.",
+          "At home, drivers on a standard domestic electricity rate pay significantly less than public PAYG, and drivers with a compatible 7kW smart charger on an overnight EV tariff (commonly 7p to 10p per kWh off-peak) pay a fraction of either option.",
+        ],
+      },
+      {
+        id: "real-world-annual-savings",
+        heading: "What does that mean over a full year of UK driving?",
+        paragraphs: [
+          "Take a typical UK EV covering 8,000 miles per year at an average real-world efficiency of 3.5 miles per kWh. That works out to roughly 2,286 kWh of electricity per year (excluding minor charging losses of around 8 to 10%).",
+        ],
+        bullets: [
+          "Off-peak home EV smart tariff (approx. 7p/kWh): around £160 per year, or about 2p per mile.",
+          "Standard UK home rate (approx. 25p/kWh indicative): around £572 per year, or about 7p per mile.",
+          "Public slow/fast PAYG (54p/kWh Zapmap average): around £1,234 per year, or about 15p per mile.",
+          "Public rapid/ultra-rapid PAYG (83p/kWh Zapmap average): around £1,897 per year, or about 24p per mile.",
+        ],
+      },
+      {
+        id: "home-charger-payback",
+        heading: "How quickly does a home EV charger pay for itself?",
+        paragraphs: [
+          "A standard UK 7kW smart home charger installation typically costs £800 to £1,250 supplied and fitted. If you currently rely mostly on rapid public chargers for 8,000 miles a year, switching to an overnight home smart tariff saves roughly £1,700 per year, meaning the installation often pays for itself within 6 to 9 months.",
+          "Even if you mainly use slower 54p/kWh public destination chargers, the annual saving is still over £1,000. On top of lower per-mile costs, you also avoid 20% VAT on public charging versus 5% VAT on domestic electricity supplies in the UK.",
+        ],
+      },
+    ],
+    comparisonTable: {
+      caption: "Indicative UK EV charging cost comparison (home vs Zapmap public PAYG averages)",
+      headers: ["Charging method", "Typical rate", "Full 60kWh charge", "8,000 miles/year (at 3.5 mi/kWh)"],
+      rows: [
+        ["Home off-peak EV smart tariff", "Approx. 7p/kWh", "£4.20", "£160"],
+        ["Home standard domestic rate", "Approx. 25p/kWh", "£15.00", "£572"],
+        ["Public slow & fast (3kW to 49kW)", "54p/kWh (Zapmap avg)", "£32.40", "£1,234"],
+        ["Public rapid & ultra-rapid (50kW+)", "83p/kWh (Zapmap avg)", "£49.80", "£1,897"],
+      ],
+    },
+    faqs: [
+      {
+        question: "Why is public EV charging so much more expensive than home charging in the UK?",
+        answer:
+          "Public charging operators have to cover high commercial grid connection fees, hardware maintenance, land leases, payment processing, and 20% VAT (compared with 5% VAT on domestic UK electricity). Home tariffs also take advantage of cheap overnight wholesale electricity.",
+      },
+      {
+        question: "Is it worth installing a home charger if I only drive 5,000 miles a year?",
+        answer:
+          "In most cases, yes. Even at 5,000 miles a year (about 1,429 kWh at 3.5 mi/kWh), moving from 83p/kWh rapid charging to a 7p/kWh home EV tariff saves over £1,080 per year, covering a typical £800 to £1,250 install in roughly a year.",
+      },
+      {
+        question: "Can I charge at home using a normal 3-pin plug instead?",
+        answer:
+          "Occasionally, yes, as a temporary backup. However, a dedicated 7kW smart charger is roughly three times faster, built with continuous-load protection under BS 7671, and required to unlock dynamic smart EV tariffs like Intelligent Octopus Go.",
+      },
+    ],
+    sources: [
+      {
+        title: "EV Public Charging Price Index",
+        organization: "Zapmap",
+        url: "https://www.zapmap.com/ev-stats/charging-price-index",
+      },
+      {
+        title: "Electric vehicle charging at home",
+        organization: "Energy Saving Trust",
+        url: "https://energysavingtrust.org.uk/advice/charging-electric-vehicles/",
+      },
+    ],
+  },
+  {
+    slug: "octopus-intelligent-go-compatible-ev-chargers-uk",
+    title: "Intelligent Octopus Go Compatible EV Chargers (UK Guide 2026)",
+    excerpt:
+      "Which UK home EV chargers work directly with Intelligent Octopus Go, how Ohme, Hypervolt, and myenergi zappi connect, and setup mistakes to avoid.",
+    category: "Home charging",
+    publishedAt: "2026-12-20",
+    updatedAt: "2026-12-20",
+    readingTimeMinutes: 6,
+    authorName: "EVInstallConnect Editorial Team",
+    authorRole: "UK EV Charging Guidance",
+    directAnswer:
+      "Ohme (Home Pro and ePod), Hypervolt (Home 3 Pro and updated Home 2 units), and myenergi zappi all integrate directly with Intelligent Octopus Go. Linking a compatible charger lets you join the tariff even if your car brand is not natively supported by Octopus.",
+    keyTakeaways: [
+      "You need a working SMETS2 smart meter sending half-hourly readings to Octopus Energy to use Intelligent Octopus Go.",
+      "The tariff provides a fixed overnight off-peak window (typically 23:30 to 05:30) for your whole home, plus extra dynamic smart slots when the grid is quiet.",
+      "Never link both your car and your charger to Octopus at the same time; pick one device to control scheduling to prevent conflicts.",
+    ],
+    keywords: [
+      "Intelligent Octopus Go compatible chargers",
+      "Octopus Intelligent Go EV chargers UK",
+      "Ohme vs Hypervolt vs zappi Octopus",
+      "best charger for Intelligent Octopus Go",
+    ],
+    sections: [
+      {
+        id: "why-charger-compatibility-matters",
+        heading: "Why your charger choice matters for Intelligent Octopus Go",
+        paragraphs: [
+          "Intelligent Octopus Go gives UK drivers a low overnight electricity rate (typically between 23:30 and 05:30) for the entire house, plus dynamically assigned smart charging slots when wholesale energy is cheap and green.",
+          "To qualify, Octopus needs to schedule charging automatically via either your car or your home charger. If your EV is not on the supported vehicle list, installing a natively compatible smart charger lets you unlock the tariff regardless of which car you drive.",
+        ],
+      },
+      {
+        id: "top-compatible-chargers",
+        heading: "How the three most popular compatible UK chargers compare",
+        paragraphs: [
+          "Ohme (Home Pro and ePod): Widely seen as the benchmark for simple Octopus integration. Ohme talks directly to the Octopus API so you set your target charge level and ready-by time inside the Ohme app, and dynamic scheduling runs automatically.",
+          "Hypervolt (Home 3 Pro, plus Home 2 with current firmware): Connects directly inside the Octopus Energy app under the Devices tab. During Octopus-assigned slots, Hypervolt switches automatically into Boost mode to pull full cheap power, then drops back to your chosen eco or solar mode outside those windows.",
+          "myenergi zappi: Ideal if you already have (or plan to add) solar panels or a home battery. Link your myenergi account in the Octopus app and leave the zappi in Eco+ mode so Octopus can manage scheduled cheap slots cleanly alongside solar surplus diversion.",
+        ],
+      },
+      {
+        id: "setup-mistakes-to-avoid",
+        heading: "Common setup mistakes that break smart slots",
+        paragraphs: [
+          "Most Intelligent Octopus Go troubleshooting issues come down to conflicting schedules or missing smart-meter data. Before booking your install or switching tariffs, double-check these essentials:",
+        ],
+        bullets: [
+          "Link either your charger OR your car in the Octopus app, never both at the same time.",
+          "Turn off duplicate charging schedules inside your car's infotainment screen or companion app so Octopus stays in control.",
+          "Confirm your SMETS2 smart meter has a reliable mobile signal and is actively sending half-hourly readings to Octopus.",
+          "Check Wi-Fi or 4G signal strength at your driveway wall before choosing a charger; Ohme units include built-in cellular connectivity, while other models rely on strong Wi-Fi or Ethernet.",
+          "Always verify active cheap slots in the Octopus app rather than relying solely on the fixed overnight clock.",
+        ],
+      },
+    ],
+    comparisonTable: {
+      caption: "Popular UK home chargers compatible with Intelligent Octopus Go",
+      headers: ["Charger", "Integration method", "Best suited for", "Setup note"],
+      rows: [
+        ["Ohme Home Pro / ePod", "Native Ohme + Octopus API", "Simplest tariff-first setup and patchy Wi-Fi driveways", "Set ready-by time in Ohme app"],
+        ["Hypervolt Home 3 Pro", "Direct link in Octopus app", "App design, neat cable holster, balanced smart + solar use", "Keep firmware up to date"],
+        ["myenergi zappi", "myenergi link in Octopus app", "Homes with solar panels or home battery ecosystems", "Leave zappi in Eco+ mode"],
+      ],
+    },
+    faqs: [
+      {
+        question: "Can I use Intelligent Octopus Go if my EV is not on the supported car list?",
+        answer:
+          "Yes. As long as you install a compatible smart charger such as an Ohme Home Pro, Ohme ePod, Hypervolt Home 3 Pro, or myenergi zappi, Octopus can schedule charging through the charger instead of the car.",
+      },
+      {
+        question: "Do I need a smart meter for Intelligent Octopus Go?",
+        answer:
+          "Yes. You must have a functioning SMETS2 smart meter that successfully reports half-hourly electricity readings to Octopus Energy.",
+      },
+      {
+        question: "Should I leave my myenergi zappi on Fast or Eco+ mode with Octopus?",
+        answer:
+          "When Octopus is controlling your zappi directly, myenergi recommends leaving the unit in Eco+ mode so it waits cleanly for Octopus-assigned smart slots instead of starting immediately at peak rates.",
+      },
+    ],
+    sources: [
+      {
+        title: "Intelligent Octopus Go setup and compatibility guidance",
+        organization: "Octopus Energy",
+        url: "https://octopus.energy/smart/intelligent-octopus-go/",
+      },
+      {
+        title: "Hypervolt & Intelligent Octopus Go integration guide",
+        organization: "Hypervolt",
+        url: "https://hypervolt.co.uk/",
+      },
+      {
+        title: "myenergi zappi & Intelligent Octopus Go",
+        organization: "myenergi",
+        url: "https://www.myenergi.com/",
+      },
+    ],
+  },
+  {
+    slug: "tethered-vs-untethered-ev-charger-uk",
+    title: "Tethered vs Untethered EV Charger (UK): Pros, Cons & Cable Length",
+    excerpt:
+      "Should you fit a tethered or socketed (untethered) 7kW EV charger in the UK? Compare daily convenience, looks, theft risk, Type 2 cables, and 5m vs 8m length.",
+    category: "Home charging",
+    publishedAt: "2026-12-20",
+    updatedAt: "2026-12-20",
+    readingTimeMinutes: 5,
+    authorName: "EVInstallConnect Editorial Team",
+    authorRole: "UK EV Charging Guidance",
+    directAnswer:
+      "Both tethered and untethered 7kW home chargers deliver the exact same charging speed using a Type 2 connector. Choose tethered for faster grab-and-plug daily convenience in UK rain; choose untethered (socketed) for a neater wall appearance, flexible cable lengths, and easy cable replacement.",
+    keyTakeaways: [
+      "Almost all modern UK EVs use a Type 2 AC connector, so compatibility is identical for standard home charging.",
+      "Standard UK cable lengths are 5m (tight driveways/garages) and 7.5m to 8m (larger SUVs or flexible parking).",
+      "Untethered units let you replace a damaged cable without calling an electrician, though you will need to buy or reuse a Mode 3 Type 2 cable.",
+    ],
+    keywords: [
+      "tethered vs untethered EV charger UK",
+      "socketed vs tethered EV charger",
+      "5m vs 8m EV charger cable UK",
+      "Type 2 home EV charger UK",
+    ],
+    sections: [
+      {
+        id: "tethered-pros-cons",
+        heading: "Tethered EV chargers: built for daily convenience",
+        paragraphs: [
+          "A tethered charger has the Type 2 charging cable permanently wired into the unit, much like a fuel pump. For UK driveways where it rains regularly, not having to open the boot and uncoil a wet cable every evening is the biggest selling point.",
+          "Because the cable is fixed inside the chassis, it is also harder for someone to walk off with. The trade-offs are aesthetics (you always have a coiled cable hanging on the wall), fixed length, and needing an electrician if the cable or plug is ever run over and damaged.",
+        ],
+      },
+      {
+        id: "untethered-pros-cons",
+        heading: "Untethered (socketed) chargers: neater and more flexible",
+        paragraphs: [
+          "An untethered charger gives you a universal Type 2 socket on the front of the box. When no car is plugged in, there is no hanging cable, which looks much cleaner on street-facing walls, period homes, and front gardens.",
+          "You can also plug in any length of Mode 3 Type 2 cable you need, swap to a longer cable if you buy a wider car later, or let a visiting driver with an older Type 1 EV plug in with their own cable. The main downside is the extra boot routine and buying a standalone cable if your car did not include one you want to leave at home.",
+        ],
+      },
+      {
+        id: "choosing-cable-length",
+        heading: "Should you pick a 5m or 7.5m/8m cable?",
+        paragraphs: [
+          "Whether you pick a tethered unit or buy a separate cable for an untethered socket, UK installers typically offer 5m or 7.5m to 8m lengths:",
+        ],
+        bullets: [
+          "5 metres: Best when your charge port parks directly beside the wall or inside a garage. Lighter, tidier, and easier to coil up.",
+          "7.5m to 8 metres: Worth the small extra cost if you have a longer SUV, park across a shared driveway, or might swap to an EV with the port on the opposite rear quarter.",
+          "Measure along the ground around your bumper rather than in a straight line through the air so you do not end up a foot short.",
+        ],
+      },
+    ],
+    comparisonTable: {
+      caption: "Tethered vs untethered 7kW UK home EV chargers at a glance",
+      headers: ["Feature", "Tethered", "Untethered (socketed)"],
+      rows: [
+        ["Charging speed", "Up to 7kW AC (Type 2)", "Up to 7kW AC (Type 2)"],
+        ["Daily plug-in effort", "Fastest (grab & plug)", "Needs separate Mode 3 cable"],
+        ["Wall appearance", "Cable visible when stored", "Clean, minimal box on wall"],
+        ["Cable included?", "Yes, hardwired", "No (use car cable or buy separately)"],
+        ["If cable is damaged", "Electrician repair/replacement", "Simply buy a new cable online"],
+        ["Theft resistance", "High (permanently attached)", "Locks during charging; detach when idle"],
+      ],
+    },
+    faqs: [
+      {
+        question: "Does a tethered EV charger charge faster than an untethered one?",
+        answer:
+          "No. Both deliver identical single-phase AC power (typically up to 7.4kW) in standard UK homes.",
+      },
+      {
+        question: "Are all new EVs in the UK Type 2?",
+        answer:
+          "Yes. Type 2 is the UK and European standard for AC home charging on modern electric vehicles.",
+      },
+      {
+        question: "Is 5 metres long enough for most UK driveways?",
+        answer:
+          "If you park right next to the wall where the charger sits, 5m is usually plenty. If your charge port is on the far side of the car or you swap between two vehicles, 7.5m to 8m gives you far more flexibility.",
+      },
+    ],
+    sources: [
+      {
+        title: "Home EV charging guidance",
+        organization: "Zapmap",
+        url: "https://www.zapmap.com/ev-guides/home-charging",
+      },
+      {
+        title: "Tethered vs untethered EV chargers explained",
+        organization: "Ohme",
+        url: "https://ohme-ev.com/",
+      },
+    ],
+  },
 ];
