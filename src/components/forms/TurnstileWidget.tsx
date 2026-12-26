@@ -32,7 +32,13 @@ export interface TurnstileWidgetHandle {
   reset: () => void;
 }
 
-const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? "";
+// Public Cloudflare Turnstile site key (matches PRODUCTION_TURNSTILE_SITE_KEY in cloudflare.config.ts).
+// Falling back in production prevents client/server mismatch if a build runs without NEXT_PUBLIC_TURNSTILE_SITE_KEY.
+const PRODUCTION_TURNSTILE_SITE_KEY = "0x4AAAAAAGw3O_EK-DADgLqi";
+
+const SITE_KEY =
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ||
+  (process.env.NODE_ENV === "production" ? PRODUCTION_TURNSTILE_SITE_KEY : "");
 
 export const isClientTurnstileActive = Boolean(SITE_KEY);
 
@@ -72,7 +78,19 @@ export const TurnstileWidget = React.forwardRef<
 
   React.useEffect(() => {
     renderWidget();
+    // Poll briefly in case api.js finishes attaching window.turnstile after mount
+    const interval = window.setInterval(() => {
+      if (widgetIdRef.current !== null) {
+        window.clearInterval(interval);
+        return;
+      }
+      renderWidget();
+    }, 250);
+    const stopTimer = window.setTimeout(() => window.clearInterval(interval), 10_000);
+
     return () => {
+      window.clearInterval(interval);
+      window.clearTimeout(stopTimer);
       if (widgetIdRef.current !== null && typeof window !== "undefined") {
         window.turnstile?.remove?.(widgetIdRef.current);
         widgetIdRef.current = null;
