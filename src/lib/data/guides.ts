@@ -5,6 +5,9 @@ const CORE_EDITORIAL_GUIDES: GuideArticle[] = [
   {
     slug: "ev-charger-installation-cost-uk",
     title: "How Much Does EV Charger Installation Cost in the UK?",
+    metaTitle: "EV Charger Installation Cost UK (2026): £800–£1,250",
+    metaDescription:
+      "How much does a home EV charger cost fitted in the UK? See 2026 prices (£800–£1,250), what's included in standard quotes, extra fees & OZEV £350 grants.",
     excerpt:
       "A practical breakdown of typical UK home EV charger hardware and installation costs, what is included in a standard install, and what causes extra charges.",
     category: "Installation costs",
@@ -168,6 +171,9 @@ const CORE_EDITORIAL_GUIDES: GuideArticle[] = [
   {
     slug: "ev-charger-installer-qualifications-uk",
     title: "What Qualifications Should an EV Charger Installer Have?",
+    metaTitle: "EV Charger Installer Qualifications UK (NICEIC, OZEV)",
+    metaDescription:
+      "Check before hiring: NICEIC, NAPIT, ECA & SELECT registration, BS 7671 18th Edition, City & Guilds 2921, EIC certificates & when OZEV approval is required.",
     excerpt:
       "Learn which UK electrical certifications, competent person schemes, and EV-specific qualifications to check before hiring an installer.",
     category: "Qualifications",
@@ -241,6 +247,9 @@ const CORE_EDITORIAL_GUIDES: GuideArticle[] = [
   {
     slug: "do-you-need-permission-to-install-an-ev-charger",
     title: "Do You Need Permission to Install an EV Charger?",
+    metaTitle: "Do You Need Permission for an EV Charger in the UK?",
+    metaDescription:
+      "UK Permitted Development rules explained: when you don't need planning permission, rules for listed buildings, flats, rentals & DNO notification steps.",
     excerpt:
       "When permitted development rights apply in the UK, when planning permission or freeholder consent is required, and how DNO notifications work.",
     category: "Regulations and grants",
@@ -303,6 +312,9 @@ const CORE_EDITORIAL_GUIDES: GuideArticle[] = [
   {
     slug: "what-is-ozev-authorisation",
     title: "What Is OZEV Authorisation?",
+    metaTitle: "What Is OZEV Authorisation? UK EV Grants Guide (2026)",
+    metaDescription:
+      "Learn what OZEV-approved means, who qualifies for £350 UK EV charger grants (renters, flats, landlords & WCS), and how authorised installers claim them.",
     excerpt:
       "An explanation of the Office for Zero Emission Vehicles (OZEV), why OZEV authorisation matters for UK grants, and when you do or do not need it.",
     category: "Regulations and grants",

@@ -39,22 +39,54 @@ export async function generateMetadata({
     };
   }
 
-  const pageTitle = `${installer.name} | EV Charger Installer in ${installer.cityName}`;
+  const citySuffix = `EV Installer in ${installer.cityName}`;
+  const fullTitle = `${installer.name} – ${citySuffix}`;
+  const pageTitle =
+    fullTitle.length <= 60
+      ? fullTitle
+      : `${installer.name} – ${installer.cityName} EV Installer`;
+
+  const topCert = installer.certifications.find(
+    (c) => c.verificationState === "independently_verified"
+  );
+  const schemeHint = topCert
+    ? `${topCert.code} verified`
+    : installer.certifications[0]
+      ? `${installer.certifications[0].code} listed`
+      : "UK EV specialist";
+  const topBrands = installer.chargerBrands
+    .slice(0, 3)
+    .map((slug) =>
+      slug === "myenergi-zappi"
+        ? "zappi"
+        : slug
+            .split("-")
+            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+            .join(" ")
+    );
+  const brandHint =
+    topBrands.length > 0 ? ` Installs ${topBrands.join(", ")}.` : "";
+  const rawDescription = `${installer.name} (${installer.cityName}) — ${schemeHint}.${brandHint} Check credentials, services & request free EV charger quotes.`;
+  const pageDescription =
+    rawDescription.length <= 160
+      ? rawDescription
+      : installer.shortDescription;
+
   return {
-    title: pageTitle,
-    description: installer.shortDescription,
+    title: { absolute: pageTitle },
+    description: pageDescription,
     alternates: {
       canonical: `/installers/${installer.slug}`,
     },
     openGraph: {
       title: pageTitle,
-      description: installer.shortDescription,
+      description: pageDescription,
       url: `/installers/${installer.slug}`,
     },
     twitter: {
       card: "summary_large_image",
       title: pageTitle,
-      description: installer.shortDescription,
+      description: pageDescription,
     },
     robots: installer.isDemoRecord
       ? { index: false, follow: true }

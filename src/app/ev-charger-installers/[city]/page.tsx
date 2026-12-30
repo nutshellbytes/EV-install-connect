@@ -37,23 +37,43 @@ export async function generateMetadata({
     };
   }
 
-  const indexable = await isCityIndexable(city);
+  const [indexable, countResult] = await Promise.all([
+    isCityIndexable(city),
+    searchInstallers({ city: city.slug, page: 1, pageSize: 1 }),
+  ]);
+
+  const count = countResult.total;
+  const candidateWithCount =
+    count > 0
+      ? `${city.name} EV Charger Installers (${count}+) | Free Quotes`
+      : `EV Charger Installers in ${city.name} | Free Quotes`;
+  const pageTitle =
+    candidateWithCount.length <= 62
+      ? candidateWithCount
+      : `${city.name} EV Charger Installers | Compare & Quote`;
+
+  const descriptionBase =
+    count > 0
+      ? `Compare ${count}+ EV charger installers in ${city.name} (${city.dnoName}). Check OZEV, NICEIC & NAPIT status, typical UK costs (£800–£1,250) & get up to 3 free quotes.`
+      : city.metaDescription;
+  const pageDescription =
+    descriptionBase.length <= 165 ? descriptionBase : city.metaDescription;
 
   return {
-    title: city.metaTitle,
-    description: city.metaDescription,
+    title: { absolute: pageTitle },
+    description: pageDescription,
     alternates: {
       canonical: `/ev-charger-installers/${city.slug}`,
     },
     openGraph: {
-      title: city.metaTitle,
-      description: city.metaDescription,
+      title: pageTitle,
+      description: pageDescription,
       url: `/ev-charger-installers/${city.slug}`,
     },
     twitter: {
       card: "summary_large_image",
-      title: city.metaTitle,
-      description: city.metaDescription,
+      title: pageTitle,
+      description: pageDescription,
     },
     robots: indexable
       ? { index: true, follow: true }

@@ -4,6 +4,9 @@ export const EXTRA_EDITORIAL_GUIDES: GuideArticle[] = [
   {
     slug: "ohme-vs-hypervolt-vs-zappi-uk-comparison",
     title: "Ohme vs Hypervolt vs myenergi zappi: Best UK Home EV Charger (2026)",
+    metaTitle: "Ohme vs Hypervolt vs Zappi (2026 UK Comparison)",
+    metaDescription:
+      "Compare Ohme Home Pro, Hypervolt Home 3 Pro & myenergi zappi: Octopus Intelligent Go support, solar diversion, 4G vs Wi-Fi & typical UK fitted prices.",
     excerpt:
       "Side-by-side UK comparison of Ohme Home Pro, Hypervolt Home 3 Pro, and myenergi zappi—covering Octopus Intelligent Go, solar diversion, 4G vs Wi-Fi, and fitted cost.",
     category: "Home charging",
@@ -99,6 +102,9 @@ export const EXTRA_EDITORIAL_GUIDES: GuideArticle[] = [
   {
     slug: "best-uk-ev-smart-tariffs-home-charging-guide",
     title: "UK EV Smart Tariffs Explained: How Home Charging Cuts Running Costs by 70%",
+    metaTitle: "Best UK EV Smart Tariffs (2026): 7p–9p/kWh Compared",
+    metaDescription:
+      "Cut home EV charging costs by up to 70%. Compare 7p–9p/kWh UK smart tariffs (Octopus Intelligent Go, OVO Charge Anytime) vs standard rates & public rapid.",
     excerpt:
       "Compare UK off-peak EV electricity tariffs (7p–9p/kWh) against standard variable rates and public rapid chargers, plus how to pair your smart charger for maximum savings.",
     category: "Home charging",
@@ -191,6 +197,9 @@ export const EXTRA_EDITORIAL_GUIDES: GuideArticle[] = [
   {
     slug: "uk-dno-ev-charger-notification-looped-supply-guide",
     title: "UK DNO EV Charger Notification, Main Fuse Upgrades & Looped Supplies",
+    metaTitle: "UK DNO EV Charger Notification & Looped Supply Guide",
+    metaDescription:
+      "How UK DNO EV notifications work: 60A vs 100A main fuses, CT clamp load management, free looped supply unlooping & ENA G98/EV connection timelines.",
     excerpt:
       "How UK Distribution Network Operators (DNOs) handle EV charger notifications, 60A vs 100A main fuses, CT clamp load management, and free looped supply unlooping.",
     category: "Electrical requirements",
@@ -307,6 +316,9 @@ export const EXTRA_EDITORIAL_GUIDES: GuideArticle[] = [
   {
     slug: "ev-charger-installation-terraced-house-flats-uk",
     title: "Installing an EV Charger at a Terraced House, Rental, or Flat in the UK",
+    metaTitle: "EV Charger for Terraced House or Flat (UK 2026 Guide)",
+    metaDescription:
+      "No driveway? Learn how cross-pavement cable channels, £350 OZEV grants for renters & flat owners, and council/landlord permissions work in the UK.",
     excerpt:
       "Practical UK guide to EV charging without a driveway: cross-pavement cable channels, OZEV £350 renters & flat-owners grants, landlord permissions, and leasehold tips.",
     category: "Regulations and grants",
@@ -403,6 +415,9 @@ export const EXTRA_EDITORIAL_GUIDES: GuideArticle[] = [
   {
     slug: "workplace-ev-charging-scheme-uk-business-guide",
     title: "Workplace EV Charging UK: WCS Grants, 22kW Three-Phase & Fleet Guide",
+    metaTitle: "Workplace EV Charging Scheme (WCS): £350/Socket Grant",
+    metaDescription:
+      "Claim up to £14,000 via the UK Workplace Charging Scheme (WCS) or £15,000 SME infrastructure grants. Compare 7kW vs 22kW commercial EV chargers.",
     excerpt:
       "How UK businesses, SMEs, and charities can claim up to £14,000 via the Workplace Charging Scheme (WCS), choose 7kW vs 22kW commercial units, and handle OCPP billing.",
     category: "Commercial charging",
@@ -767,6 +782,9 @@ export const EXTRA_EDITORIAL_GUIDES: GuideArticle[] = [
   {
     slug: "octopus-intelligent-go-compatible-ev-chargers-uk",
     title: "Intelligent Octopus Go Compatible EV Chargers (UK Guide 2026)",
+    metaTitle: "Intelligent Octopus Go Compatible Chargers (2026 List)",
+    metaDescription:
+      "Which UK EV chargers work directly with Intelligent Octopus Go? See Ohme, Hypervolt & myenergi zappi compatibility, smart meter rules & setup tips.",
     excerpt:
       "Which UK home EV chargers work directly with Intelligent Octopus Go, how Ohme, Hypervolt, and myenergi zappi connect, and setup mistakes to avoid.",
     category: "Home charging",

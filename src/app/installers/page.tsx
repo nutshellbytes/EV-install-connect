@@ -36,9 +36,9 @@ export async function generateMetadata({
   );
 
   return {
-    title: "UK EV Charger Installer Directory",
+    title: { absolute: "Find UK EV Charger Installers | Compare & Free Quotes" },
     description:
-      "Search and compare UK EV charger installation companies by city, postcode, service type, supported charger brands, and verified electrical certifications.",
+      "Browse verified UK EV charger installers by city, postcode, Ohme, Hypervolt or zappi brand. Check NICEIC, NAPIT & OZEV status and request up to 3 free quotes.",
     alternates: {
       canonical: "/installers",
     },

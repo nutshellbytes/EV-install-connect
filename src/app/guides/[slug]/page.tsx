@@ -36,17 +36,20 @@ export async function generateMetadata({
     };
   }
 
+  const metaTitle = guide.metaTitle ?? guide.title;
+  const metaDescription = guide.metaDescription ?? guide.excerpt;
+
   return {
-    title: guide.title,
-    description: guide.excerpt,
+    title: guide.metaTitle ? { absolute: guide.metaTitle } : guide.title,
+    description: metaDescription,
     ...(guide.keywords?.length ? { keywords: guide.keywords } : {}),
     alternates: {
       canonical: `/guides/${guide.slug}`,
     },
     openGraph: {
       type: "article",
-      title: guide.title,
-      description: guide.excerpt,
+      title: metaTitle,
+      description: metaDescription,
       url: `/guides/${guide.slug}`,
       publishedTime: guide.publishedAt,
       modifiedTime: guide.updatedAt,
@@ -55,8 +58,8 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: guide.title,
-      description: guide.excerpt,
+      title: metaTitle,
+      description: metaDescription,
     },
   };
 }

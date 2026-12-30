@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { siteConfig } from "@/config/site";
 import {
   getAllGuides,
   getHomeDirectoryOverview,
@@ -27,9 +26,10 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Find Trusted UK EV Charger Installers | EVInstallConnect",
+    absolute: "EV Charger Installers UK | Compare Local Quotes Free",
   },
-  description: siteConfig.description,
+  description:
+    "Find trusted UK EV charger installers by postcode or city. Check NICEIC, NAPIT & OZEV status, compare Ohme, Hypervolt & zappi specialists, and get free quotes.",
   alternates: {
     canonical: "/",
   },

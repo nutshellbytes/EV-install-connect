@@ -38,6 +38,8 @@ export interface GuideHowToStep {
 export interface GuideArticle {
   slug: string;
   title: string;
+  metaTitle?: string;
+  metaDescription?: string;
   excerpt: string;
   category: GuideCategory;
   publishedAt: string;
