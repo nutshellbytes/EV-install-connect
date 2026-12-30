@@ -13,7 +13,6 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Database,
   Download,
   ExternalLink,
   FileCheck2,
@@ -1177,7 +1176,7 @@ export function AdminDashboard({
               <Link href="/" className="font-semibold text-obsidian hover:underline">
                 &larr; Return to public site
               </Link>
-              <span className="font-mono text-[10px]">HMAC Session</span>
+              <span className="text-[11px]">Secure admin access</span>
             </div>
           </div>
         </div>
@@ -1329,23 +1328,8 @@ export function AdminDashboard({
         </div>
       </div>
 
-      {/* Bottom Rail Status + Sign Out */}
+      {/* Bottom Rail Quick Links + Sign Out */}
       <div className="space-y-2 border-t border-border bg-canvas/70 p-3">
-        <div className="flex items-center justify-between rounded-lg border border-border bg-white px-2.5 py-2 text-[11px]">
-          <span className="inline-flex items-center gap-1.5 font-semibold text-obsidian">
-            <Database className="h-3.5 w-3.5 text-teal" />
-            {data?.databaseMode === "cloudflare-d1-binding"
-              ? "Cloudflare D1"
-              : data?.databaseMode === "cloudflare-d1-http"
-                ? "D1 HTTP"
-                : "Local SQLite"}
-          </span>
-          <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-brand">
-            <span className="h-1.5 w-1.5 rounded-full bg-teal" />
-            LIVE
-          </span>
-        </div>
-
         <div className="flex items-center gap-1.5">
           <Link
             href="/"
